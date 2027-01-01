@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Трекер турника</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .date-box label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input[type="date"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .stat-card .value.green {
+      color: var(--accent-2);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #273449;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #7dd3fc;
+    }
+
+    button.ghost {
+      background: transparent;
+    }
+
+    .category {
+      margin-bottom: 28px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .category-header .badge {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .exercise-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .exercise-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .exercise-item:hover {
+      border-color: var(--accent);
+    }
+
+    .exercise-item.done {
+      opacity: 0.55;
+      border-color: var(--accent-2);
+    }
+
+    .exercise-item.done .ex-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: transparent;
+      transition: 0.15s;
+    }
+
+    .exercise-item.done .checkbox {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #0f172a;
+    }
+
+    .ex-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .ex-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .status-pill.closed {
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 10px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      h1 { font-size: 1.3rem; }
+      .exercise-item { flex-wrap: wrap; }
+      .ex-actions { width: 100%; justify-content: flex-end; margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Турник <span>Трекер</span></h1>
+    <div class="date-box">
+      <label for="trainingDate">Дата:</label>
+      <input type="date" id="trainingDate">
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Выбрано на день</div>
+      <div class="value" id="statSelected">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Закрыто</div>
+      <div class="value green" id="statClosed">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Осталось</div>
+      <div class="value" id="statLeft">0</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="btnSelectAll">Выбрать все</button>
+    <button id="btnClearDay">Сбросить день</button>
+    <button class="ghost" id="btnClearAllHistory">Очистить всю историю</button>
+  </div>
+
+  <div id="categoriesContainer"></div>
+</div>
+
+<script>
+(function() {
+  // ---------------------------------------------------------------------------
+  // 1. База упражнений (собрана из воркаута / уличной гимнастики)
+  // ---------------------------------------------------------------------------
+  const EXERCISES = [
+    // Базовые (подтягивания, выходы, пресс)
+    { id: 'pullup_wide',   cat: 'Базовые', name: 'Подтягивания широким хватом', desc: 'Классика для спины и широчайших' },
+    { id: 'pullup_narrow', cat: 'Базовые', name: 'Подтягивания узким хватом', desc: 'Акцент на бицепс и нижнюю часть широчайших' },
+    { id: 'pullup_neutral',cat: 'Базовые', name: 'Подтягивания нейтральным хватом', desc: 'Ладони смотрят друг на друга (на параллельных ручках)' },
+    { id: 'australian',    cat: 'Базовые', name: 'Австралийские подтягивания', desc: 'Горизонтальные подтягивания под низкой перекладиной' },
+    { id: 'negative',      cat: 'Базовые', name: 'Негативные подтягивания', desc: 'Медленное опускание из верхней точки' },
+    { id: 'knee_raise',    cat: 'Базовые', name: 'Подъём согнутых ног в висе', desc: 'Колени к груди — база для пресса' },
+    { id: 'leg_raise',     cat: 'Базовые', name: 'Подъём прямых ног в висе', desc: 'Ноги до уровня пояса или выше' },
+    { id: 'captain',       cat: 'Базовые', name: 'Капитанский подъём', desc: 'Выход в сед на перекладине за счёт подъёма ног' },
+    { id: 'muscle_up_neg', cat: 'Базовые', name: 'Негативный выход силой', desc: 'Медленное опускание из упора в вис' },
+
+    // Статика (висы, упоры, уголки)
+    { id: 'dead_hang',     cat: 'Статика', name: 'Dead hang (вис на прямых руках)', desc: 'Простое висение на время — база хвата' },
+    { id: 'active_hang',   cat: 'Статика', name: 'Активный вис (лопатки вниз)', desc: 'Вис с приведёнными лопатками' },
+    { id: 'corner',        cat: 'Статика', name: 'Уголок', desc: 'Ноги подняты до 90°, тело удерживается' },
+    { id: 'front_lever',   cat: 'Статика', name: 'Передний вис (Front Lever)', desc: 'Тело параллельно полу лицом вверх' },
+    { id: 'back_lever',    cat: 'Статика', name: '«Ласточка» (Back Lever)', desc: 'Тело параллельно полу лицом вниз' },
+    { id: 'horizontal_sup',cat: 'Статика', name: 'Горизонтальный упор', desc: 'Удержание тела горизонтально на полусогнутых руках' },
+    { id: 'flag',          cat: 'Статика', name: 'Флажок (Human Flag)', desc: 'Тело параллельно земле на вертикальной опоре' },
+
+    // Динамика (выходы, обороты, перевороты)
+    { id: 'muscle_up',     cat: 'Динамика', name: 'Выход силой на две руки', desc: 'Подтягивание + переход в упор' },
+    { id: 'muscle_up_one', cat: 'Динамика', name: 'Выход силой на одну руку', desc: 'Продвинутый выход с одной рукой' },
+    { id: 'explosive_pull',cat: 'Динамика', name: 'Взрывные подтягивания', desc: 'Подтягивания с отрывом от перекладины' },
+    { id: 'kipping_pull',  cat: 'Динамика', name: 'Киппинг-подтягивания', desc: 'С махом ногами (используется в кроссфите)' },
+    { id: 'front_kick',    cat: 'Динамика', name: 'Подъём переворотом вперёд', desc: 'Из виса выход в упор махом вперёд' },
+    { id: 'back_kick',     cat: 'Динамика', name: 'Подъём разгибом назад', desc: 'Из виса выход в упор махом назад' },
+    { id: 'spanish',       cat: 'Динамика', name: 'Испанский выход (Nivelada)', desc: 'Сложный силовой выход' },
+
+    // Продвинутые / трюки
+    { id: 'one_arm_pull',  cat: 'Продвинутые', name: 'Подтягивания на одной руке', desc: 'Требуют огромной силы и контроля' },
+    { id: 'archer_pull',   cat: 'Продвинутые', name: 'Подтягивания «лучник»', desc: 'Тяга вбок к одной руке' },
+    { id: 'typewriter',    cat: 'Продвинутые', name: 'Подтягивания «пишущая машинка»', desc: 'Перемещение вдоль перекладины в висе' },
+    { id: 'skin_the_cat',  cat: 'Продвинутые', name: 'Skin the Cat (склёпка)', desc: 'Оборот через вис сзади в вис спереди' },
+    { id: 'german_hang',   cat: 'Продвинутые', name: 'Немецкий вис', desc: 'Вис с вывернутыми назад руками' },
+    { id: 'sun',           cat: 'Продвинутые', name: '«Солнышко»', desc: 'Круговые обороты на турнике' },
+    { id: 'moon',          cat: 'Продвинутые', name: '«Луна»', desc: 'Оборот с отпусканием рук (трюк)' },
+    { id: 'scorpion',      cat: 'Продвинутые', name: '«Скорпион»', desc: 'Оборот в упоре с прогибом' },
+    { id: 'splits_hang',   cat: 'Продвинутые', name: 'Шпагат в висе', desc: 'Эффектный элемент с растяжкой' }
+  ];
+
+  // ---------------------------------------------------------------------------
+  // 2. Состояние
+  // ---------------------------------------------------------------------------
+  const STORAGE_KEY = 'turnik_tracker_v1';
+
+  // state = { dates: { 'YYYY-MM-DD': { selected: {id:true}, closed: {id:true} } } }
+  let state = loadState();
+
+  let currentDate = todayStr();
+
+  // ---------------------------------------------------------------------------
+  // 3. Утилиты
+  // ---------------------------------------------------------------------------
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* ignore */ }
+    return { dates: {} };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function getDay(date) {
+    if (!state.dates[date]) {
+      state.dates[date] = { selected: {}, closed: {} };
+    }
+    return state.dates[date];
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. Рендер
+  // ---------------------------------------------------------------------------
+  const container = document.getElementById('categoriesContainer');
+  const dateInput = document.getElementById('trainingDate');
+  const statSelected = document.getElementById('statSelected');
+  const statClosed = document.getElementById('statClosed');
+  const statLeft = document.getElementById('statLeft');
+
+  function render() {
+    const day = getDay(currentDate);
+    const selectedIds = Object.keys(day.selected);
+    const closedIds = Object.keys(day.closed);
+
+    // Статистика
+    statSelected.textContent = selectedIds.length;
+    statClosed.textContent = closedIds.length;
+    statLeft.textContent = Math.max(0, selectedIds.length - closedIds.length);
+
+    // Группировка по категориям
+    const cats = [...new Set(EXERCISES.map(e => e.cat))];
+
+    container.innerHTML = '';
+
+    cats.forEach(cat => {
+      const list = EXERCISES.filter(e => e.cat === cat);
+      const selectedInCat = list.filter(e => day.selected[e.id]).length;
+
+      const catEl = document.createElement('section');
+      catEl.className = 'category';
+      catEl.innerHTML = `
+        <div class="category-header">
+          <h2>${cat}</h2>
+          <span class="badge">${selectedInCat} / ${list.length}</span>
+        </div>
+      `;
+
+      const listEl = document.createElement('div');
+      listEl.className = 'exercise-list';
+
+      list.forEach(ex => {
+        const isSelected = !!day.selected[ex.id];
+        const isClosed = !!day.closed[ex.id];
+
+        const item = document.createElement('div');
+        item.className = 'exercise-item' + (isClosed ? ' done' : '');
+        item.dataset.id = ex.id;
+
+        // Чекбокс
+        const cb = document.createElement('div');
+        cb.className = 'checkbox';
+        cb.textContent = '✓';
+
+        // Информация
+        const info = document.createElement('div');
+        info.className = 'ex-info';
+        info.innerHTML = `
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-desc">${ex.desc || ''}</div>
+        `;
+
+        // Действия
+        const actions = document.createElement('div');
+        actions.className = 'ex-actions';
+
+        // Кнопка выбора / снятия выбора
+        const selectBtn = document.createElement('button');
+        selectBtn.textContent = isSelected ? 'Убрать' : 'Выбрать';
+        selectBtn.style.fontSize = '0.78rem';
+        selectBtn.style.padding = '5px 9px';
+        selectBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSelect(ex.id);
+        });
+
+        // Статус-пилюля (закрыто / в работе)
+        const pill = document.createElement('span');
+        pill.className = 'status-pill ' + (isClosed ? 'closed' : (isSelected ? 'active' : ''));
+        pill.textContent = isClosed ? 'Закрыто' : (isSelected ? 'В работе' : '—');
+
+        // Кнопка "Закрыть"
+        const closeBtn = document.createElement('button');
+        closeBtn.textContent = isClosed ? 'Вернуть' : 'Закрыть';
+        closeBtn.style.fontSize = '0.78rem';
+        closeBtn.style.padding = '5px 9px';
+        closeBtn.disabled = !isSelected;
+        if (!isSelected) {
+          closeBtn.style.opacity = '0.4';
+          closeBtn.style.cursor = 'not-allowed';
+        }
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!isSelected) return;
+          toggleClose(ex.id);
+        });
+
+        actions.appendChild(selectBtn);
+        actions.appendChild(pill);
+        actions.appendChild(closeBtn);
+
+        item.appendChild(cb);
+        item.appendChild(info);
+        item.appendChild(actions);
+
+        // Клик по всей карточке — переключает выбор (удобно)
+        item.addEventListener('click', () => {
+          toggleSelect(ex.id);
+        });
+
+        listEl.appendChild(item);
+      });
+
+      catEl.appendChild(listEl);
+      container.appendChild(catEl);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Действия
+  // ---------------------------------------------------------------------------
+  function toggleSelect(id) {
+    const day = getDay(currentDate);
+    if (day.selected[id]) {
+      delete day.selected[id];
+      delete day.closed[id]; // если убрали из выбранных, закрытие сбрасывается
+    } else {
+      day.selected[id] = true;
+    }
+    saveState();
+    render();
+  }
+
+  function toggleClose(id) {
+    const day = getDay(currentDate);
+    if (!day.selected[id]) return;
+    if (day.closed[id]) {
+      delete day.closed[id];
+    } else {
+      day.closed[id] = true;
+    }
+    saveState();
+    render();
+  }
+
+  function selectAllForDay() {
+    const day = getDay(currentDate);
+    EXERCISES.forEach(ex => {
+      day.selected[ex.id] = true;
+    });
+    saveState();
+    render();
+  }
+
+  function clearDay() {
+    const day = getDay(currentDate);
+    day.selected = {};
+    day.closed = {};
+    saveState();
+    render();
+  }
+
+  function clearAllHistory() {
+    if (!confirm('Удалить всю историю тренировок? Это действие нельзя отменить.')) return;
+    state = { dates: {} };
+    saveState();
+    render();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6. Инициализация
+  // ---------------------------------------------------------------------------
+  function init() {
+    dateInput.value = currentDate;
+
+    dateInput.addEventListener('change', (e) => {
+      currentDate = e.target.value || todayStr();
+      render();
+    });
+
+    document.getElementById('btnSelectAll').addEventListener('click', selectAllForDay);
+    document.getElementById('btnClearDay').addEventListener('click', clearDay);
+    document.getElementById('btnClearAllHistory').addEventListener('click', clearAllHistory);
+
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
